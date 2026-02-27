@@ -1,0 +1,9 @@
+path: C:\Users\Yogendthira VK\Downloads\GUIDESYNC LENS PROJ\dataset
+train: train/images
+val: val/images
+names:
+  0: CAPACITOR
+  1: Crompton 10L  AC  model:CRM10LTR
+  2: FanDrum
+  3: Filter Layer
+  4: Open the Honeycomb Filter panel

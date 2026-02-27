@@ -1,0 +1,29 @@
+{
+  "categories": [
+    {
+      "id": 0,
+      "name": "CAPACITOR"
+    },
+    {
+      "id": 1,
+      "name": "Crompton 10L  AC  model:CRM10LTR"
+    },
+    {
+      "id": 2,
+      "name": "FanDrum"
+    },
+    {
+      "id": 3,
+      "name": "Filter Layer"
+    },
+    {
+      "id": 4,
+      "name": "Open the Honeycomb Filter panel"
+    }
+  ],
+  "info": {
+    "year": 2025,
+    "version": "1.0",
+    "contributor": "Label Studio"
+  }
+}

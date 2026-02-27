@@ -1,0 +1,5 @@
+CAPACITOR
+Crompton 10L  AC  model:CRM10LTR
+FanDrum
+Filter Layer
+Open the Honeycomb Filter panel

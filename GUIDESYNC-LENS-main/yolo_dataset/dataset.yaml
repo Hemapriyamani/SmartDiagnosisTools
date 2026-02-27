@@ -1,0 +1,13 @@
+
+# YOLOv8 dataset configuration
+path: C:\Users\Yogendthira VK\Downloads\GUIDESYNC LENS PROJ\yolo_dataset  # dataset root dir
+train: images  # train images (relative to 'path')
+val: images  # val images (relative to 'path')
+
+# Classes
+names:
+  0: 'CAPACITOR'
+  1: 'Crompton 10L  AC  model:CRM10LTR'
+  2: 'FanDrum'
+  3: 'Filter Layer'
+  4: 'Open the Honeycomb Filter panel'

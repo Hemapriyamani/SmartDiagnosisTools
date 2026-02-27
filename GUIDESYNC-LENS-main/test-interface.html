@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guidesync Lens - Test Interface</title>
+  <style>
+    /* General reset for styling */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #121212 0%, #2a2a2a 100%);
+      color: #e0e0e0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Wrapper styling */
+    .chat-wrapper {
+      width: 100%;
+      max-width: 500px;
+      background: rgba(30, 30, 30, 0.9);
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      height: 90vh;
+      overflow: hidden;
+      border: 1px solid #3a3a3a;
+      z-index: 10;
+    }
+
+    /* Header styling */
+    .chat-header {
+      background: linear-gradient(135deg, rgba(22, 22, 22, 0.8), rgba(29, 29, 29, 0.8));
+      backdrop-filter: blur(10px);
+      padding: 18px;
+      color: #f0f0f0;
+      text-align: center;
+      border-radius: 20px 20px 0 0;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      position: relative;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chat-header h1 {
+      margin: 0;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Toggle switch styling */
+    .mode-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 24px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #555;
+      transition: .4s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: #1a936f;
+    }
+
+    input:focus + .slider {
+      box-shadow: 0 0 1px #1a936f;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(24px);
+    }
+
+    .toggle-label {
+      color: #aaa;
+    }
+
+    .toggle-label.active {
+      color: #1a936f;
+      font-weight: bold;
+    }
+
+    .refresh-button {
+      background: none;
+      border: none;
+      color: #1a936f;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .refresh-button:hover {
+      background: rgba(26, 147, 111, 0.2);
+      transform: rotate(180deg);
+    }
+
+    .refresh-button svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* Chat container styling */
+    .chat-container {
+      flex-grow: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      font-size: 16px;
+      color: #e0e0e0;
+      background: rgba(28, 28, 28, 0.7);
+      backdrop-filter: blur(3px);
+      border-radius: 0 0 20px 20px;
+      transition: all 0.3s ease-in-out;
+      scroll-behavior: smooth;
+    }
+
+    .chat-container::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .chat-container::-webkit-scrollbar-track {
+      background: #1a1a1a;
+      border-radius: 3px;
+    }
+
+    .chat-container::-webkit-scrollbar-thumb {
+      background: #444;
+      border-radius: 3px;
+    }
+
+    .chat-container::-webkit-scrollbar-thumb:hover {
+      background: #555;
+    }
+
+    .message {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      opacity: 0;
+      animation: fadeIn 0.4s forwards, slideIn 0.4s ease-out;
+      margin-bottom: 8px;
+      position: relative;
+    }
+
+    .message.bot {
+      flex-direction: row;
+      margin-right: 40px;
+    }
+
+    .message.user {
+      flex-direction: row-reverse;
+      margin-left: 40px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+      flex-shrink: 0;
+    }
+
+    .user-avatar {
+      background-color: #0077b6;
+      color: white;
+    }
+
+    .bot-avatar {
+      background-color: #1a936f;
+      color: white;
+    }
+    
+    .bot-avatar::before {
+      content: '🤖';
+      font-size: 16px;
+    }
+    
+    .user-avatar::before {
+      content: '👤';
+      font-size: 16px;
+    }
+
+    .text {
+      padding: 14px 20px;
+      border-radius: 20px;
+      font-size: 15px;
+      max-width: 100%;
+      word-wrap: break-word;
+      line-height: 1.5;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .message.bot .text {
+      background: linear-gradient(135deg, #2a2a2a, #1e1e1e);
+      border-bottom-left-radius: 4px;
+      color: #f0f0f0;
+      border-left: 3px solid #1a936f;
+    }
+
+    .message.user .text {
+      background: linear-gradient(135deg, #252525, #1a1a1a);
+      border-bottom-right-radius: 4px;
+      color: #f0f0f0;
+      border-right: 3px solid #0077b6;
+    }
+
+    /* Input area styling */
+    .chat-input-area {
+      display: flex;
+      align-items: center;
+      padding: 15px;
+      background-color: rgba(30, 30, 30, 0.9);
+      backdrop-filter: blur(10px);
+      justify-content: space-between;
+      position: relative;
+      z-index: 10;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Input field styling */
+    .chat-input {
+      flex-grow: 1;
+      padding: 12px 20px;
+      border: 1px solid #444;
+      border-radius: 25px;
+      font-size: 16px;
+      outline: none;
+      background-color: #2c2c2c;
+      color: #fff;
+      transition: all 0.3s ease;
+      min-width: 60%;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .chat-input:focus {
+      border-color: #1a936f;
+      box-shadow: 0 0 0 2px rgba(26, 147, 111, 0.3);
+    }
+
+    /* Send button styling */
+    .send-button {
+      background-color: #1a936f;
+      border: none;
+      padding: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-left: 10px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .send-button:hover {
+      background-color: #24b08c;
+      transform: scale(1.05);
+    }
+
+    .send-button:active {
+      transform: scale(0.95);
+    }
+
+    .send-button span {
+      color: #fff;
+      font-size: 18px;
+    }
+
+    /* Typing animation indicator dots */
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 15px;
+      background: rgba(34, 34, 34, 0.7);
+      border-radius: 15px;
+      width: fit-content;
+      margin-left: 10px;
+      border-left: 2px solid #1a936f;
+    }
+
+    .typing-indicator span {
+      width: 8px;
+      height: 8px;
+      background: #aaa;
+      border-radius: 50%;
+      display: inline-block;
+      animation: blink 1.4s infinite both;
+    }
+
+    .typing-indicator span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    .typing-indicator span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes blink {
+      0%, 80%, 100% {
+        opacity: 0.2;
+      }
+      40% {
+        opacity: 1;
+      }
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(30px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    /* Mobile styling */
+    @media (max-width: 600px) {
+      .chat-wrapper {
+        max-width: 100%;
+        height: 100%;
+        border-radius: 0;
+      }
+
+      .chat-header {
+        font-size: 20px;
+      }
+
+      .chat-container {
+        font-size: 16px;
+        gap: 10px;
+        padding: 15px;
+      }
+
+      .chat-input {
+        font-size: 16px;
+        padding: 12px 18px;
+      }
+
+      .send-button {
+        padding: 12px;
+      }
+
+      .message .text {
+        max-width: 85%;
+      }
+    }
+
+    .highlight {
+      color: #1a936f;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-wrapper">
+    <header class="chat-header" role="banner">
+      <h1>Guidesync Lens - Test Interface</h1>
+      <div>
+        <div class="mode-toggle">
+          <span class="toggle-label" id="fallback-label">Fallback</span>
+          <label class="switch">
+            <input type="checkbox" id="mode-toggle">
+            <span class="slider"></span>
+          </label>
+          <span class="toggle-label" id="api-label">API</span>
+        </div>
+        <button class="refresh-button" onclick="refreshChat()" aria-label="Refresh chat">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="chat-container" id="chat-box" role="log" aria-live="polite">
+      <div id="typing-indicator" class="typing-indicator" style="display: none;">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </main>
+
+    <form id="chat-form" class="chat-input-area" autocomplete="off" role="search">
+      <input
+        type="text"
+        id="user-input"
+        placeholder="Type your message..."
+        aria-label="Type your message"
+        class="chat-input"
+        onkeydown="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); document.getElementById('send-button').click(); return false; }"
+      />
+      
+      <button type="submit" id="send-button" aria-label="Send message" class="send-button">
+        <span>➤</span>
+      </button>
+    </form>
+  </div>
+
+  <script>
+    // Set true to use fallback mode instead of trying to connect to API
+    let USE_FALLBACK_MODE = false;
+    
+    // Ollama typically runs on port 11434, but our proxy runs on 5000
+    const OLLAMA_PORT = 5000;
+    
+    // API URL for the proxy server
+    const DEEPSEEK_API_URL = `http://localhost:${OLLAMA_PORT}/api/chat`;
+    
+    const DB_NAME = 'guidesync_chat_db';
+    const STORE_NAME = 'messages';
+    const DB_VERSION = 1;
+
+    let db;
+    const chatForm = document.getElementById('chat-form');
+    const userInput = document.getElementById('user-input');
+    const chatBox = document.getElementById('chat-box');
+    const typingIndicator = document.getElementById('typing-indicator');
+    const modeToggle = document.getElementById('mode-toggle');
+    const fallbackLabel = document.getElementById('fallback-label');
+    const apiLabel = document.getElementById('api-label');
+
+    // Set up the mode toggle
+    modeToggle.checked = !USE_FALLBACK_MODE;
+    updateToggleLabels();
+
+    modeToggle.addEventListener('change', function() {
+      USE_FALLBACK_MODE = !this.checked;
+      updateToggleLabels();
+      
+      // Show a message about the mode change
+      const modeMessage = USE_FALLBACK_MODE
+        ? "Switched to fallback mode (offline responses)"
+        : "Switched to API mode (connecting to DeepSeek R1)";
+      
+      appendMessage('bot', modeMessage);
+    });
+
+    function updateToggleLabels() {
+      if (USE_FALLBACK_MODE) {
+        fallbackLabel.classList.add('active');
+        apiLabel.classList.remove('active');
+      } else {
+        fallbackLabel.classList.remove('active');
+        apiLabel.classList.add('active');
+      }
+    }
+
+    // Initialize IndexedDB
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+        request.onerror = () => {
+          console.error('Error opening database');
+          reject(request.error);
+        };
+
+        request.onsuccess = () => {
+          db = request.result;
+          resolve();
+        };
+
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+          }
+        };
+      });
+    }
+
+    // Store a message in IndexedDB
+    function storeMessage(message) {
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction([STORE_NAME], 'readwrite');
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.add(message);
+
+        request.onsuccess = () => resolve();
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    // Retrieve all messages from IndexedDB
+    function getAllMessages() {
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction([STORE_NAME], 'readonly');
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.getAll();
+
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    // Clear all messages from IndexedDB
+    function clearMessages() {
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction([STORE_NAME], 'readwrite');
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.clear();
+
+        request.onsuccess = () => resolve();
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    // Initialize conversation with stored messages
+    async function initializeChat() {
+      try {
+        console.log('Initializing chat...');
+        await initDB();
+        console.log('Database initialized');
+        
+        const messages = await getAllMessages();
+        console.log('Retrieved messages:', messages);
+        
+        // Clear the chat box
+        chatBox.innerHTML = '';
+        
+        // Add welcome message
+        const welcomeMsg = {
+          role: 'bot',
+          content: "Hello! I'm <span class='highlight'>Guidesync Lens</span> powered by DeepSeek R1 8B model. I'm here to help with electrical appliance troubleshooting."
+        };
+        appendMessage('bot', welcomeMsg.content);
+        
+        // Load stored messages
+        if (messages && messages.length > 0) {
+          console.log('Loading stored messages...');
+          messages.forEach(msg => {
+            appendMessage(msg.role, msg.content);
+          });
+        }
+        
+        // Focus the input field
+        userInput.focus();
+        console.log('Chat initialization complete');
+      } catch (error) {
+        console.error('Error initializing chat:', error);
+        // Show error message to user
+        appendMessage('bot', "⚠️ There was an error loading the chat. Please refresh the page.");
+      }
+    }
+
+    // Modified appendMessage function to store messages
+    async function appendMessage(sender, text) {
+      try {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = sender === 'user' ? 'user-message message user' : 'bot-message message bot';
+        
+        const avatarDiv = document.createElement('div');
+        avatarDiv.className = sender === 'user' ? 'avatar user-avatar' : 'avatar bot-avatar';
+        msgDiv.appendChild(avatarDiv);
+        
+        const textDiv = document.createElement('div');
+        textDiv.className = 'text';
+        textDiv.innerHTML = text;
+        msgDiv.appendChild(textDiv);
+        
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        // Store the message in IndexedDB
+        if (db) {
+          await storeMessage({
+            role: sender,
+            content: text,
+            timestamp: new Date().toISOString()
+          });
+        }
+      } catch (error) {
+        console.error('Error appending message:', error);
+      }
+    }
+
+    // Initialize chat when the page loads
+    window.addEventListener('load', () => {
+      console.log('Page loaded, initializing chat...');
+      initializeChat().catch(error => {
+        console.error('Failed to initialize chat:', error);
+        appendMessage('bot', "⚠️ There was an error loading the chat. Please refresh the page.");
+      });
+    });
+
+    // Initialize conversation history for DeepSeek format
+    const conversationHistory = [
+      {
+        role: 'system',
+        content: 'Your name is guidesync lens. You are an expert in electrical appliance troubleshooting. You know very well about all the setup features for electrical appliances.'
+      }
+    ];
+
+    // Function to send message
+    async function sendMessage() {
+      const message = userInput.value.trim();
+      if (!message) return;
+
+      appendMessage('user', message);
+
+      // Add user message to conversation history
+      conversationHistory.push({
+        role: 'user',
+        content: message
+      });
+
+      userInput.value = '';
+
+      // Show typing indicator for bot
+      typingIndicator.style.display = 'block';
+
+      try {
+        let reply;
+        
+        if (USE_FALLBACK_MODE) {
+          // Fallback mode with hard-coded responses
+          console.log("Using fallback mode instead of API");
+          await new Promise(resolve => setTimeout(resolve, 1000)); // Fake delay
+          
+          if (message.toLowerCase().includes('hello') || message.toLowerCase().includes('hi')) {
+            reply = "Hello! I'm GuideSync Lens. How can I help you today with your electrical appliance questions?";
+          } else if (message.toLowerCase().includes('ups')) {
+            reply = "UPS (Uninterruptible Power Supply) systems are designed to provide emergency power when the main power fails. Common issues include battery degradation, overloading, and connection problems. Would you like me to help troubleshoot your UPS?";
+          } else if (message.toLowerCase().includes('microwave')) {
+            reply = "Microwaves are common kitchen appliances. If you're having issues, check the power source, door latch, and internal fuse. What specific problem are you experiencing with your microwave?";
+          } else if (message.toLowerCase().includes('thanks') || message.toLowerCase().includes('thank you')) {
+            reply = "You're welcome! If you have any more questions about electrical appliances, feel free to ask.";
+          } else {
+            reply = "I understand you're asking about electrical appliances. Could you provide more details about what specific device or issue you're dealing with? I'm specialized in troubleshooting various electrical equipment.";
+          }
+        } else {
+          // Real API mode using Ollama
+          console.log("Sending request to:", DEEPSEEK_API_URL);
+          
+          // Format for Ollama API is different
+          const ollamaPayload = {
+            model: "deepseek-r1:8b",
+            messages: conversationHistory,
+            stream: false
+          };
+          
+          console.log("Request payload:", JSON.stringify(ollamaPayload, null, 2));
+          
+          // Call to Ollama API
+          const response = await fetch(DEEPSEEK_API_URL, {
+            method: 'POST',
+            headers: { 
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(ollamaPayload)
+          });
+
+          if (!response.ok) {
+            console.error(`API Error: ${response.status}`);
+            console.error('Response:', await response.text());
+            throw new Error(`API Error: ${response.status}`);
+          }
+
+          const data = await response.json();
+          console.log("API response:", data);
+          
+          // Extract response from Ollama format
+          if (data.message && data.message.content) {
+            reply = data.message.content;
+          } else if (data.response) {
+            reply = data.response;
+          } else {
+            reply = "🤖 Received response but couldn't parse it. Check console for details.";
+          }
+        }
+
+        appendMessage('bot', reply || "Sorry, I didn't quite catch that.");
+
+        // Add bot response to conversation history
+        conversationHistory.push({
+          role: 'assistant',
+          content: reply
+        });
+
+      } catch (error) {
+        console.error('Fetch error:', error);
+        appendMessage('bot', `Error connecting to DeepSeek R1 API: ${error.message}. Using fallback mode instead.`);
+      }
+
+      // Hide typing indicator and scroll to the latest message
+      typingIndicator.style.display = 'none';
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendMessage();
+    });
+
+    // Add refresh chat function
+    async function refreshChat() {
+      try {
+        // Clear the database
+        await clearMessages();
+        
+        // Clear the chat box
+        chatBox.innerHTML = '';
+        
+        // Reset conversation history to just the system message
+        conversationHistory.length = 1;
+        
+        // Add welcome message
+        const welcomeMsg = {
+          role: 'bot',
+          content: "Hello! I'm <span class='highlight'>Guidesync Lens</span> powered by DeepSeek R1 8B model. I'm here to help with electrical appliance troubleshooting."
+        };
+        appendMessage('bot', welcomeMsg.content);
+        
+        // Focus the input field
+        userInput.focus();
+      } catch (error) {
+        console.error('Error refreshing chat:', error);
+      }
+    }
+  </script>
+</body>
+</html> 
